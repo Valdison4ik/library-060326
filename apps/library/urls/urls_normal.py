@@ -14,6 +14,7 @@ from apps.library.views.borrows_api_view_class import MyBorrowsListAPIView
 
 from rest_framework.routers import DefaultRouter, SimpleRouter
 from apps.library.views.viewsets import BookViewSet, CategoryViewSet, GenreViewSet
+from apps.library.views.borrows_api_view_class import IssuesBookAPIView
 
 app_name = 'library'
 
@@ -25,6 +26,8 @@ router.register(r'genres', GenreViewSet)
 urlpatterns = [
     path('', include(router.urls)),
     path('me/', MyBorrowsListAPIView.as_view()),
+    path('issues/', IssuesBookAPIView.as_view()),
+
 ]
 
 

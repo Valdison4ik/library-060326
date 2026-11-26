@@ -7,6 +7,7 @@ from .books import BookModel
 from .libraries import LibraryModel
 
 
+
 class BorrowModel(TimeStampModel, SoftDeleteModel):
     member = models.ForeignKey(
         settings.AUTH_USER_MODEL,

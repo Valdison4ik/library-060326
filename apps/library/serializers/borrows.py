@@ -4,7 +4,7 @@ from rest_framework import serializers
 from rest_framework.serializers import ModelSerializer
 from rest_framework.utils import timezone
 
-from apps.library.models import BorrowModel, BookModel
+from apps.library.models import BorrowModel, BookModel, LibraryModel
 
 
 User = get_user_model()
@@ -58,3 +58,25 @@ class BorrowUpdateSerializer(ModelSerializer):
 
 
 
+class IssueBookSerializer(serializers.Serializer):
+    member = serializers.SlugRelatedField(slug_field='email', queryset=User.objects.all())
+    books = serializers.PrimaryKeyRelatedField(queryset=BookModel.objects.all(), many=True)
+    library = serializers.PrimaryKeyRelatedField(queryset=LibraryModel.objects.all())
+    due_date = serializers.DateField()
+
+    def validate_books(self, value):
+        if not value:
+            raise serializers.ValidationError({'books': "One book is required."})
+
+        if len(set(value)) != len(value):
+            raise serializers.ValidationError({'books': "All books are not unique."})
+
+        return value
+
+
+class BorrowsSerializer(ModelSerializer):
+    book = serializers.StringRelatedField(source='book.title', read_only=True)
+
+    class Meta:
+        model = BorrowModel
+        fields = ['pk', 'book', 'borrow_date', 'due_date']

@@ -8,6 +8,8 @@ from rest_framework import status
 
 from apps.library.models import BorrowModel
 from apps.library.serializers import BorrowSerializer
+from apps.library.services import issue_books, BookUnavailable
+from serializers.borrows import IssueBookSerializer, BorrowsSerializer
 
 
 class BorrowListCreateAPIView(APIView):
@@ -52,3 +54,22 @@ class MyBorrowsListAPIView(ListAPIView):
                 .select_related('book', 'library')
                 .order_by('due_date')
                 )
+
+
+class IssuesBookAPIView(APIView):
+
+    def post(self, request):
+        serializer = IssueBookSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            borrows = issue_books(**serializer.validated_data)
+        except BookUnavailable as e:
+            return Response({'detail': str(e)}, status=status.HTTP_409_CONFLICT)
+        return Response(BorrowsSerializer(borrows, many=True).data, status=status.HTTP_201_CREATED)
+
+
+
+
+
+
+
